@@ -14,5 +14,6 @@
     dev
     aws-sso-refresh
     ./extra/pi.nix
+    ./extra/outerbounds.nix
   ];
 }
