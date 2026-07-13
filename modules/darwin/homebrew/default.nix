@@ -42,6 +42,7 @@
       "google-chrome"
     ];
 
+    # formulae
     brews = [
       # CLI formulae installed via Homebrew (for things not in nixpkgs)
       # "gemini-cli"
