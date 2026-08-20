@@ -1,6 +1,6 @@
 ---
 name: tmux-panes
-description: Drive commands into a specific tmux pane owned by the user and read output back, for scenarios where an interactive shell (gh shell, kubectl exec, ssh session, REPL) needs to be scripted from the agent side. Use when the user has an open interactive session with authenticated state (vault, FIDO, kubelogin, jump host, etc.) that can't be reproduced in a subprocess.
+description: Drive commands into a specific tmux pane owned by the user and read output back, for scenarios where an interactive shell (remote session, exec-ed container, REPL) needs to be scripted from the agent side. Use when the user has an open interactive session with authenticated or expensive-to-recreate state that can't be reproduced in a subprocess.
 ---
 
 # tmux-panes
@@ -9,8 +9,8 @@ Same-user tmux sockets are shareable. If the user has an open tmux session with 
 
 ## When to use this vs. `bash`
 
-- **`bash`** — first choice. Runs in the agent's own subprocess. Use unless the task needs state you can't reproduce (interactive auth, sticky kubeconfig, running REPL, etc.).
-- **tmux pane driving** — when the user has already paid the interactive-auth cost (vault-login + FIDO tap, kubelogin config, gh shell into a k8s cluster, SSH into a jump host, running python REPL with expensive imports). Reuse it instead of re-doing it.
+- **`bash`** — first choice. Runs in the agent's own subprocess. Use unless the task needs state you can't reproduce (interactive auth, sticky session config, running REPL, etc.).
+- **tmux pane driving** — when the user has already paid the interactive-auth cost (hardware-token tap, short-lived credential, remote shell into a server, running REPL with expensive imports). Reuse it instead of re-doing it.
 
 ## Target syntax
 
@@ -30,7 +30,7 @@ tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index}  %#{pane_id
 ## Basic pattern
 
 ```bash
-tmux send-keys -t %24 "kubectl get ds -A" Enter
+tmux send-keys -t %24 "ls -la /var/log" Enter
 sleep 3
 tmux capture-pane -t %24 -p -S -30       # last 30 lines
 ```
@@ -57,12 +57,12 @@ tmux capture-pane -t %24 -p -S -60
 
 ## Do NOT step on active state
 
-If a pane is mid-prompt (password entry, FIDO, `read`-blocked script), **any** `send-keys` will land inside that prompt, not as a fresh command. Consequences seen in practice:
+If a pane is mid-prompt (password entry, hardware-token tap, `read`-blocked script), **any** `send-keys` will land inside that prompt, not as a fresh command. Consequences seen in practice:
 
-- Sending `. vault-login && kubelogin config` while the pane is already at `Password:` types the whole command as the password, then Ctrl-C nukes the running vault-login, invalidating the token the user just tapped FIDO for.
+- Sending a compound command while the pane is at `Password:` types the whole thing as the password, then a follow-up Ctrl-C can kill the running auth flow, invalidating a credential the user just spent effort obtaining.
 - Sending `Enter` alone can accept a partial confirmation prompt with defaults you don't want.
 
-**Before** driving a pane, always `capture-pane -p -S -5` first. If the last line isn't a shell prompt (ends in `$`, `❯`, `#`, `>`), stop and ask the user. Cost of asking: 15 seconds. Cost of trashing a FIDO-authenticated session: many minutes and user annoyance.
+**Before** driving a pane, always `capture-pane -p -S -5` first. If the last line isn't a shell prompt (ends in `$`, `❯`, `#`, `>`), stop and ask the user. Cost of asking: 15 seconds. Cost of trashing an authenticated session: many minutes and user annoyance.
 
 ## Sending multi-line / complex commands
 
