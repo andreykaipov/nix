@@ -5,7 +5,6 @@
 
 {
   home.packages = with pkgs; [
-    checkov
     terraform
     terragrunt
     opentofu

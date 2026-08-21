@@ -31,11 +31,6 @@ in
             import pkgs {
               inherit system;
               config.allowUnfree = true;
-              # CVE-2024-23342: timing side-channel in pure-Python ecdsa.
-              # Transitive dep of checkov → paramiko; not exploitable locally.
-              config.allowInsecurePredicate =
-                pkg:
-                builtins.match "^python3\\.[0-9]+-ecdsa-0\\.19\\.2$" (pkg.name or "") != null;
               overlays = import ../overlays { inherit inputs; };
             };
 
