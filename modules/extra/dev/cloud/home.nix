@@ -10,7 +10,6 @@
     kubernetes-helm
     awscli2
     azure-cli
-    vault
     argocd
   ];
 }
