@@ -21,5 +21,6 @@
   };
   extraModules = with lib.extras; [
     unattended
+    dev
   ];
 }
