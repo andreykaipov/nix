@@ -47,7 +47,7 @@ ensure_host_config() {
     # Opt into extra modules here. See modules/extra/ for available options.
     # Example: dev (all dev tools), dev.go (just Go), dev.cloud (cloud CLIs)
   ];
-  # these are the defaults
+  # self-documenting defaults to make tweaking easier
   theme = {
     colorscheme = {
       name = "randomhue";
