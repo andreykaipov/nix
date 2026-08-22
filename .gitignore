@@ -12,7 +12,7 @@ modules/home/bin/terraform
 modules/home/shell/config/zshenv.*
 
 # generated style files to keep colorscheme in sync across terminal
-modules/home/nvim/host.lua
+modules/home/nvim/theme.lua
 modules/home/tmux/config/styles/host.conf
 modules/home/tmux/config/styles/nvim-colors.conf
 

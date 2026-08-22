@@ -19,5 +19,11 @@
     set -g @host_pane_style '${host.theme.tmux.pane}' # subtle/chunky
     set -g @host_pane_border_style '${host.theme.tmux.border}' # all/none
     EOF
+
+    # Apply updates immediately when a tmux server is running.
+    if ${pkgs.tmux}/bin/tmux ls >/dev/null 2>&1; then
+      ${pkgs.tmux}/bin/tmux source-file ~/.config/tmux/styles/host.conf || true
+      ${pkgs.tmux}/bin/tmux source-file ~/.config/tmux/styles/main.conf || true
+    fi
   '';
 }

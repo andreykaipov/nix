@@ -2,6 +2,31 @@
 local M = {}
 M.transparent = false
 
+local function get_tmux_bg_mode()
+	local mode = 'inactive'
+
+	if vim.env.TMUX then
+		local out = vim.fn.systemlist({ 'tmux', 'show', '-gv', '@host_status_bg' })
+		local v = out and out[1]
+		if v == 'active' or v == 'inactive' then
+			return v
+		end
+	end
+
+	local host_conf = vim.fn.expand('~/.config/tmux/styles/host.conf')
+	local ok, lines = pcall(vim.fn.readfile, host_conf)
+	if ok then
+		for _, line in ipairs(lines) do
+			local v = line:match("^set %-g @host_status_bg '([%a]+)'")
+			if v == 'active' or v == 'inactive' then
+				return v
+			end
+		end
+	end
+
+	return mode
+end
+
 function M.setup(opts)
 	opts = opts or {}
 	MiniDeps.add('folke/tokyonight.nvim')
@@ -13,11 +38,11 @@ function M.setup(opts)
 	MiniDeps.add('andreykaipov/tmux-colorscheme-sync.nvim')
 	MiniDeps.add('bluz71/vim-moonfly-colors')
 
-	local theme = vim.g.user.theme
-	local cs = theme.colorscheme
-	local scheme_name, lighter_shade, black_bg = cs[1], cs[2], cs[3]
-	local tmux = theme.tmux or {}
-	local tmux_bg = tmux.bg or 'inactive'
+	local theme = vim.g.user.theme or {}
+	local scheme_name = theme.name or 'randomhue'
+	local lighter_shade = theme.lighterShade or 30
+	local black_bg = theme.blackBg or false
+	local tmux_bg = get_tmux_bg_mode()
 
 	-- Setup tmux-colorscheme-sync BEFORE setting the colorscheme so its
 	-- ColorScheme autocmd fires on the initial colorscheme set. In interactive
