@@ -90,7 +90,7 @@ config.keys = {
 -- Characters (besides whitespace/parens) to always exclude from URLs.
 -- Dot is already stripped from the trailing end. To exclude more trailing
 -- characters, just append them here, e.g. [=[`}]']=]
-local url_excl = [=[`}"]=]
+local url_excl = [=[`}"']=]
 local url_regex = ([=[\b\w+://(?:[^\s()EXCL]*\([^\s()EXCL]*\))*[^\s().EXCL]*(?:\.[^\s().EXCL]+)*]=]):gsub(
 	"EXCL",
 	url_excl
