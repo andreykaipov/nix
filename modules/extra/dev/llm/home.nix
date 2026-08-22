@@ -95,7 +95,6 @@ in
   config = {
     home.packages = with pkgs; [
       llm-agents.pi
-      spec-kit
       terraform-mcp-server
       slack-mcp-server
     ];
