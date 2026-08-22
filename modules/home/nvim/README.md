@@ -39,17 +39,29 @@ nvim/
 
 ## User Config
 
-All user-facing settings live at the top of [init.lua](init.lua):
+Host-level settings are configured in `hosts/<name>/default.nix` under
+`theme.colorscheme` and then generated into `~/.config/nvim/theme.lua`.
+
+Runtime keys in `theme.lua` are:
 
 | Setting           | Default       | Description                               |
 | ----------------- | ------------- | ----------------------------------------- |
-| `leader`          | `Space`       | Leader key                                |
-| `scrolloff`       | `20`          | Lines to keep visible above/below cursor  |
-| `sidebar_width`   | `30`          | Default NvimTree sidebar width            |
-| `color.colorscheme` | `randomhue` | Active colorscheme `{ name, lighter_shade [, black_bg] }` |
-| `color.tmux.pane` | `subtle`      | Tmux pane border style (`subtle` or `chunky`) |
-| `color.tmux.border` | `all`       | Tmux border visibility (`all` or `none`) |
-| `color.tmux.bg`   | `inactive`    | Terminal bg source (`active` = Normal bg, `inactive` = dimmed) |
+| `name`            | `randomhue`   | Active colorscheme name                   |
+| `lighterShade`    | `30`          | Percent to lighten bg for inactive panes/splits |
+| `blackBg`         | `false`       | Force black background on Normal/SignColumn/LineNr |
+
+In Lua, these are accessed as `vim.g.user.theme.name`,
+`vim.g.user.theme.lighterShade`, and `vim.g.user.theme.blackBg`.
+
+These values are generated into `~/.config/nvim/theme.lua` on switch and can
+be edited live.
+
+General editor settings (`leader`, `scrolloff`, `sidebar_width`) are defined
+directly in [init.lua](init.lua).
+
+Tmux mode values are owned by tmux host config (`~/.config/tmux/styles/host.conf`).
+Neovim reads `@host_status_bg` from tmux runtime/host.conf to choose OSC11
+terminal background behavior (`active` = Normal bg, `inactive` = dimmed).
 
 ## Plugins
 
@@ -185,4 +197,4 @@ Formatting sources via none-ls: `stylua` · `terraform_fmt` · `terraform_valida
 - **Sidebar width persistence**: NvimTree width is cached to disk and restored across sessions
 - **Layout-aware quit**: `:q` and `:bd` are overridden to use `MiniBufremove` when NvimTree is open, preventing layout collapse
 - **Scrollbar git signs**: A custom scrollview integration shows mini.diff git hunks on the scrollbar
-- **Black background**: Optionally force `#000000` background via the colorscheme config's third element
+- **Black background**: Optionally force `#000000` background via `blackBg` in `theme.lua`

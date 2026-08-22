@@ -205,8 +205,12 @@ Colorscheme options under `theme.colorscheme`:
 | `lighterShade` | `30`         | Percent to lighten bg for inactive panes/splits       |
 | `blackBg`      | `false`      | Force black background on Normal/SignColumn/LineNr    |
 
-These are written to `~/.config/nvim/host.lua` on nix switch and can be
+These are written to `~/.config/nvim/theme.lua` on nix switch and can be
 edited live without rebuilding.
+
+`theme.lua` is nvim-focused: it controls nvim colorscheme inputs and tmux
+background mode used by nvim's OSC11 sync. tmux is the source of truth for
+that mode (`@host_status_bg`) in `~/.config/tmux/styles/host.conf`.
 
 Tmux theme options under `theme.tmux`:
 
@@ -228,7 +232,7 @@ propagates colors to tmux and wezterm. The full chain involves all four layers
 (nix, nvim, tmux, wezterm) interacting at different times:
 
 **On nix switch:**
-1. Activation script writes `~/.config/nvim/host.lua` (colorscheme name, tmux theme settings)
+1. Activation script writes `~/.config/nvim/theme.lua` (colorscheme inputs)
 2. Activation script writes `~/.config/tmux/styles/host.conf` (pane style, border style, status bg)
 3. nvim runs headless (`nvim --headless +qa`) which triggers the colorscheme sync plugin — this writes `~/.config/tmux/styles/nvim-colors.conf` with the generated color values
 
