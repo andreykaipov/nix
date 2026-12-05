@@ -8,9 +8,13 @@
 let
   hostKey = "${host.hostname}.pem";
   hasPublicKey = (host.publicKey or "") != "";
+  openssh =
+    if lib.hasSuffix "linux" host.system
+    then pkgs.openssh.override { withKerberos = true; }
+    else pkgs.openssh;
 in
 {
-  home.packages = with pkgs; [ openssh ];
+  home.packages = [ openssh ];
 
   home.file.".ssh/config".text = ''
     # vim: ft=sshconfig
