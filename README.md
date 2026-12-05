@@ -344,3 +344,57 @@ nix run .#clean   # removes generations older than 30 days
 ```sh
 nix run .#rollback   # lists generations, prompts for which to restore
 ```
+
+## Windows and WSL
+
+On Windows, review the scripts under [`modules/windows`](modules/windows),
+then run the bootstrap directly from PowerShell. It downloads the companion
+files temporarily and creates the only persistent repository checkout inside
+Ubuntu/WSL:
+
+```powershell
+$bootstrap = Join-Path $env:TEMP 'nix-bootstrap.ps1'
+Invoke-WebRequest `
+  -Uri 'https://raw.githubusercontent.com/andreykaipov/nix/main/modules/windows/bootstrap.ps1' `
+  -OutFile $bootstrap
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $bootstrap
+```
+
+To simulate a fresh-machine download even while running from this repository,
+add `-Standalone`:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $bootstrap -Standalone
+```
+
+This bootstrap is really a personal setup script for this repository and my
+machine assumptions, not a general Windows installer or security-reviewed
+distribution. Downloading and running it from elevated PowerShell is less safe
+than reviewing and running a checked-out copy: it can enable Windows features,
+install applications, and modify user configuration. Anyone else should review
+it and adapt it before use; do not treat it as a trusted ready-made bootstrap.
+
+The script applies the WinGet package list in
+[`configuration.dsc.yaml`](modules/windows/configuration.dsc.yaml), sets up
+Ubuntu in WSL, installs Nix, and applies Home Manager. It prompts before
+creating a host config for the WSL hostname, using the Ubuntu username.
+Creating the Linux user, granting elevation or sudo, and accepting installer
+prompts remain interactive. If WSL needs a Windows restart, restart manually
+and rerun the script; it checks what is already installed. Ubuntu must use
+systemd and an x86_64 architecture. If systemd is disabled, enable it in
+`/etc/wsl.conf`, restart WSL, and rerun the script.
+
+The Windows bootstrap merges its VS Code and Windows Terminal profiles into
+existing settings, backs up changed settings as `settings.json.before-nix`, and
+sets the bootstrapped Ubuntu profile as default. Comments and trailing commas
+are removed when a settings file is rewritten. It sets
+`WEZTERM_CONFIG_FILE` to the shared
+[`wezterm.lua`](modules/home/wezterm/wezterm.lua), so Windows WezTerm uses the
+same visual and key configuration as Linux/macOS with platform-specific startup
+and font handling. Existing local WezTerm config files are not copied or
+modified. All three profiles attach to the same `local` tmux session.
+
+WinGet configuration installs the listed apps but does not uninstall apps
+removed from the file. The Ubuntu checkout is created at `~/gh/nix` if absent;
+an existing checkout is never replaced or updated automatically. Review and
+commit any newly created host config.
