@@ -17,6 +17,8 @@ final: _: {
         scriptBin = pkgs.writeScriptBin scriptName ''
           #!/usr/bin/env bash
           PATH=${pkgs.git}/bin:${pkgs.gh}/bin:$PATH
+          NIX_APP_ROOT=${inputs.self}
+          export NIX_APP_ROOT
           echo "Running ${scriptName} for ${system}"
           exec ${inputs.self}/apps/${system}/${scriptName} "$@"
         '';

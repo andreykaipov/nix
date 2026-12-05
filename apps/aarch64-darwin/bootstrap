@@ -13,6 +13,12 @@ export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no -o ControlMaster=no"
 
 repo="$HOME/gh/nix"
 key_dir="$HOME/.ssh"
+platform="$(uname -s)"
+case "$platform" in
+  Darwin) system_suffix="darwin" ;;
+  Linux) system_suffix="linux" ;;
+  *) echo "Unsupported platform: $platform" >&2; exit 1 ;;
+esac
 
 # --- helpers ---
 
@@ -40,7 +46,7 @@ ensure_host_config() {
   ...
 }:
 {
-  system = "$(uname -m)-darwin";
+  system = "$(uname -m)-${system_suffix}";
   username = "$(whoami)";
   publicKey = "${pubkey}";
   extraModules = with lib.extras; [
@@ -64,10 +70,25 @@ ensure_host_config() {
 EOF
     printf "${green}Host config created${reset}\n"
   elif grep -q 'publicKey' "${host_config}"; then
-    sed -i '' "s|publicKey = \".*\";|publicKey = \"${pubkey}\";|" "${host_config}"
+    tmp="${host_config}.tmp.$$"
+    awk -v pubkey="${pubkey}" '
+      /^[[:space:]]*publicKey[[:space:]]*=/ {
+        sub(/publicKey[[:space:]]*=.*;/, "publicKey = \"" pubkey "\";");
+      }
+      { print }
+    ' "${host_config}" > "${tmp}"
+    mv "${tmp}" "${host_config}"
     printf "${green}Public key updated in host config${reset}\n"
   else
-    sed -i '' "s|username = \".*\";|&\n  publicKey = \"${pubkey}\";|" "${host_config}"
+    tmp="${host_config}.tmp.$$"
+    awk -v pubkey="${pubkey}" '
+      { print }
+      /^[[:space:]]*username[[:space:]]*=/ && !inserted {
+        print "  publicKey = \"" pubkey "\";";
+        inserted = 1;
+      }
+    ' "${host_config}" > "${tmp}"
+    mv "${tmp}" "${host_config}"
     printf "${green}Public key written to host config${reset}\n"
   fi
 }
@@ -220,8 +241,10 @@ main() {
   fi
 
   clone_repo
-  install_xcode
-  set_hostname
+  if [ "$platform" = Darwin ]; then
+    install_xcode
+    set_hostname
+  fi
   setup_host
   commit_and_push
 

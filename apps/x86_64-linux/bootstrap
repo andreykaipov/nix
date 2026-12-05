@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec "$NIX_APP_ROOT/apps/aarch64-darwin/bootstrap" "$@"
