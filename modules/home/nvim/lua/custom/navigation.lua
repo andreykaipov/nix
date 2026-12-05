@@ -7,7 +7,7 @@ function M.setup()
 		return function()
 			local win = vim.api.nvim_get_current_win()
 			vim.cmd('wincmd ' .. dir)
-			if vim.api.nvim_get_current_win() == win then
+			if vim.api.nvim_get_current_win() == win and vim.env.TMUX then
 				vim.fn.system('tmux select-pane -' .. tmux_dir)
 			end
 		end
@@ -42,6 +42,9 @@ end
 -- Called from colors.lua's FocusGained handler so the wincmd and
 -- highlight resync happen in one uninterrupted callback.
 function M.apply_tmux_nav_dir()
+	if not vim.env.TMUX then
+		return
+	end
 	local handle = io.popen('tmux display-message -p "#{@nav_dir}" \\; set-option -qu @nav_dir 2>/dev/null')
 	local raw = handle and handle:read('*a') or ''
 	if handle then handle:close() end

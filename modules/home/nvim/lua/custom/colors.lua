@@ -52,7 +52,7 @@ function M.setup(opts)
 
 	require('tmux-colorscheme-sync').setup({
 		state_file = '~/.config/tmux/styles/nvim-colors.conf',
-		tmux_source_file = '~/.config/tmux/styles/main.conf',
+		tmux_source_file = vim.env.TMUX and '~/.config/tmux/styles/main.conf' or nil,
 		lighter_shade = lighter_shade,
 		manage_focus = false, -- we handle FocusLost/FocusGained ourselves below
 	})

@@ -9,7 +9,7 @@ function M.setup()
 
 	if not vim.uv.fs_stat(mini_path) then
 		print('Installing mini.nvim....')
-		vim.fn.system({
+		local out = vim.fn.system({
 			'git',
 			'clone',
 			'--filter=blob:none',
@@ -17,6 +17,10 @@ function M.setup()
 			string.format('--branch=%s', M.branch),
 			mini_path,
 		})
+		if vim.v.shell_error ~= 0 then
+			vim.api.nvim_err_writeln('Failed to clone mini.nvim:\n' .. out)
+			return false
+		end
 
 		vim.cmd('packadd mini.nvim | helptags ALL')
 		vim.cmd('echo "Installed `mini.nvim`" | redraw')

@@ -52,8 +52,26 @@ in
     # over stderr, it shows up as a new line
     printf "installing nvim plugins... "
     date +%s > "$HOME/.local/share/nvim/color-seed"
-    PATH="${pkgs.git}/bin:${pkgs.openssh}/bin:${pkgs.tmux}/bin:$PATH" ${
+    # Headless nvim runs with:
+    # - GIT_CONFIG_GLOBAL=/dev/null: ignore user git config (e.g. url.git@github.com:.insteadOf)
+    #   so public plugin clones work over HTTPS before SSH keys exist.
+    # - a no-op tmux shim when no server is running so tmux-colorscheme-sync.nvim
+    #   still writes nvim-colors.conf without spamming connection errors.
+    nvim_path="${pkgs.git}/bin:${pkgs.openssh}/bin:${pkgs.tmux}/bin"
+    tmux_shim=""
+    if ! ${pkgs.tmux}/bin/tmux ls >/dev/null 2>&1; then
+      tmux_shim=$(mktemp -d)
+      printf '#!/bin/sh\nexit 0\n' > "$tmux_shim/tmux"
+      chmod +x "$tmux_shim/tmux"
+      nvim_path="$tmux_shim:$nvim_path"
+    fi
+
+    GIT_CONFIG_GLOBAL=/dev/null PATH="$nvim_path:$PATH" ${
       inputs.neovim-nightly.packages.${pkgs.stdenv.hostPlatform.system}.default
     }/bin/nvim --headless +'lua MiniDeps.snap_load()' +qa 2>&1
+
+    if [ -n "$tmux_shim" ]; then
+      rm -rf "$tmux_shim"
+    fi
   '';
 }
