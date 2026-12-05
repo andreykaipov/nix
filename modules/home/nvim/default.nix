@@ -47,13 +47,10 @@ in
     }
     EOF
 
-    # new line is weird because it sends OSC11 code to tmux
-    # ^[Ptmux;^[^[]11;#3d2520^[\^[\
-    # over stderr, it shows up as a new line
-    printf "installing nvim plugins... "
+    echo "installing nvim plugins..."
     date +%s > "$HOME/.local/share/nvim/color-seed"
     # Headless nvim runs with:
-    # - GIT_CONFIG_GLOBAL=/dev/null: ignore user git config (e.g. url.git@github.com:.insteadOf)
+    # - GIT_CONFIG_GLOBAL=/dev/null: ignore umaser git config (e.g. url.git@github.com:.insteadOf)
     #   so public plugin clones work over HTTPS before SSH keys exist.
     # - a no-op tmux shim when no server is running so tmux-colorscheme-sync.nvim
     #   still writes nvim-colors.conf without spamming connection errors.
