@@ -57,6 +57,7 @@ in
     nvim_path="${pkgs.git}/bin:${pkgs.openssh}/bin:${pkgs.tmux}/bin"
     tmux_shim=""
     if ! ${pkgs.tmux}/bin/tmux ls >/dev/null 2>&1; then
+      echo "not running inside tmux, using shim..."
       tmux_shim=$(mktemp -d)
       printf '#!/bin/sh\nexit 0\n' > "$tmux_shim/tmux"
       chmod +x "$tmux_shim/tmux"
